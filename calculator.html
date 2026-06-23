@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <style>
+        /* Reset default styles for a clean slate */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Center the calculator on the page */
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Main calculator container */
+        .calculator {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            width: 320px;
+        }
+
+        /* Display screen at the top */
+        .display {
+            background: #2d3436;
+            color: #00ff00;
+            font-size: 32px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: right;
+            margin-bottom: 20px;
+            word-wrap: break-word;
+            word-break: break-all;
+            min-height: 60px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+        }
+
+        /* Grid layout for buttons (4 columns) */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        /* Styles for all buttons */
+        button {
+            padding: 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Number buttons (0-9) */
+        .number {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .number:hover {
+            background: #e8e8e8;
+        }
+
+        /* Operator buttons (+, -, *, /) */
+        .operator {
+            background: #667eea;
+            color: white;
+        }
+
+        .operator:hover {
+            background: #5568d3;
+        }
+
+        /* Clear button */
+        .clear {
+            background: #ff6b6b;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .clear:hover {
+            background: #ff5252;
+        }
+
+        /* Equals button */
+        .equals {
+            background: #51cf66;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .equals:hover {
+            background: #40c057;
+        }
+
+        /* Special buttons (decimal point, backspace) */
+        .special {
+            background: #ffa94d;
+            color: white;
+        }
+
+        .special:hover {
+            background: #ff922b;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <!-- Display shows the current input or result -->
+        <div class="display" id="display">0</div>
+
+        <!-- Button grid with different button types -->
+        <div class="buttons">
+            <!-- Row 1: Clear and special buttons -->
+            <button class="clear" onclick="clearDisplay()">Clear</button>
+            <button class="special" onclick="appendChar('.')">.</button>
+            <button class="special" onclick="backspace()">⌫</button>
+
+            <!-- Row 2: Numbers and operators -->
+            <button class="number" onclick="appendChar('7')">7</button>
+            <button class="number" onclick="appendChar('8')">8</button>
+            <button class="number" onclick="appendChar('9')">9</button>
+            <button class="operator" onclick="appendChar('/')">÷</button>
+
+            <!-- Row 3: Numbers and operators -->
+            <button class="number" onclick="appendChar('4')">4</button>
+            <button class="number" onclick="appendChar('5')">5</button>
+            <button class="number" onclick="appendChar('6')">6</button>
+            <button class="operator" onclick="appendChar('*')">×</button>
+
+            <!-- Row 4: Numbers and operators -->
+            <button class="number" onclick="appendChar('1')">1</button>
+            <button class="number" onclick="appendChar('2')">2</button>
+            <button class="number" onclick="appendChar('3')">3</button>
+            <button class="operator" onclick="appendChar('-')">−</button>
+
+            <!-- Row 5: Zero button and equals -->
+            <button class="number" onclick="appendChar('0')" style="grid-column: span 2;">0</button>
+            <button class="operator" onclick="appendChar('+')">+</button>
+            <button class="equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        // This variable stores the current input as a string
+        let display = document.getElementById('display');
+        let currentInput = '0';
+
+        // Update what's shown on the display
+        function updateDisplay() {
+            display.textContent = currentInput;
+        }
+
+        // Add a character (number or operator) to the input
+        function appendChar(char) {
+            // If display shows '0', replace it with the new character
+            // This prevents numbers like '07' from appearing
+            if (currentInput === '0' && char !== '.') {
+                currentInput = char;
+            } else {
+                currentInput += char;
+            }
+            updateDisplay();
+        }
+
+        // Remove the last character (backspace)
+        function backspace() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        // Clear the display and reset to '0'
+        function clearDisplay() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        // Evaluate the mathematical expression
+        function calculate() {
+            try {
+                // eval() evaluates the string as JavaScript code
+                // It's not recommended for security reasons in real apps,
+                // but fine for a simple calculator
+                let result = eval(currentInput);
+
+                // Check if result is a valid number
+                if (typeof result === 'number') {
+                    // Round to 10 decimal places to avoid floating-point precision issues
+                    // Example: 0.1 + 0.2 = 0.30000000000000004 without this
+                    currentInput = Math.round(result * 10000000000) / 10000000000;
+                    currentInput = currentInput.toString();
+                }
+            } catch (error) {
+                // If there's an error (invalid expression), show an error message
+                currentInput = 'Error';
+            }
+            updateDisplay();
+        }
+
+        // Initialize the display on page load
+        updateDisplay();
+    </script>
+</body>
+</html>
